@@ -1,0 +1,38 @@
+# Secrets and local env
+.env
+.env.local
+*.pem
+
+# Gmail OAuth (generate locally; never commit)
+credentials.json
+token.json
+
+# Persistent runtime state (volume on server; local dev only)
+processed_store.json
+failed_ids.json
+processed_ids.json
+data/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+*~
+.DS_Store
+Thumbs.db
+
+# Docker (optional local overrides)
+docker-compose.override.yml

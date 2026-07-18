@@ -1,0 +1,55 @@
+services:
+  email-triage:
+    build: .
+    restart: unless-stopped
+    # No host ports: — Coolify proxies to container port 8080 (see Dockerfile EXPOSE).
+    expose:
+      - "8080"
+    environment:
+      # --- AI ---
+      - GEMINI_FREE_KEY=${GEMINI_FREE_KEY}
+      - GEMINI_PAID_KEY=${GEMINI_PAID_KEY}        # optional fallback
+      - GEMINI_PRIMARY_MODEL=${GEMINI_PRIMARY_MODEL:-gemini-3-flash}
+      - GEMINI_FALLBACK_MODEL=${GEMINI_FALLBACK_MODEL:-gemini-3.1-flash-lite}
+      - GEMINI_MODELS=${GEMINI_MODELS:-}
+      - GEMINI_TEMPERATURE=${GEMINI_TEMPERATURE:-0.2}
+      # --- Notion ---
+      - NOTION_TOKEN=${NOTION_TOKEN}
+      - NOTION_DB_ID=${NOTION_DB_ID}
+      - NOTION_API_VERSION=${NOTION_API_VERSION:-2022-06-28}
+      - NOTION_TITLE_PROP=${NOTION_TITLE_PROP:-Name}
+      - SKILL_PAGE_ID=${SKILL_PAGE_ID}            # optional: editable instructions page
+      - LOG_DB_ID=${LOG_DB_ID}                    # optional: processing log mirror
+      # --- Telegram (optional; ping is skipped if unset) ---
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID}
+      # --- Gmail OAuth, seeded from env on first run (see README) ---
+      - GMAIL_CREDENTIALS_JSON=${GMAIL_CREDENTIALS_JSON}
+      - GMAIL_TOKEN_JSON=${GMAIL_TOKEN_JSON}
+      - REBUILD_AUTH_TOKENS=${REBUILD_AUTH_TOKENS:-false}
+      - GMAIL_USER=${GMAIL_USER:-}
+      - GMAIL_INCREMENTAL_QUERY=${GMAIL_INCREMENTAL_QUERY:-newer_than:1d -in:chats}
+      - GMAIL_INCREMENTAL_LIMIT=${GMAIL_INCREMENTAL_LIMIT:-25}
+      # --- Gmail Pub/Sub push ---
+      - GMAIL_PUBSUB_TOPIC=${GMAIL_PUBSUB_TOPIC:-}
+      - GMAIL_WATCH_LABEL_IDS=${GMAIL_WATCH_LABEL_IDS:-INBOX}
+      - GMAIL_WATCH_LABEL_BEHAVIOR=${GMAIL_WATCH_LABEL_BEHAVIOR:-INCLUDE}
+      - GMAIL_WATCH_RENEW_WITHIN_MS=${GMAIL_WATCH_RENEW_WITHIN_MS:-86400000}
+      - PUBSUB_PUSH_AUDIENCE=${PUBSUB_PUSH_AUDIENCE:-}
+      - PUBSUB_PUSH_SERVICE_ACCOUNT=${PUBSUB_PUSH_SERVICE_ACCOUNT:-}
+      - PUBSUB_WEBHOOK_SECRET=${PUBSUB_WEBHOOK_SECRET:-}
+      - OAUTH_REDIRECT_URI=${OAUTH_REDIRECT_URI:-}
+      # --- where persistent files live (matches the volume mount below) ---
+      - DATA_DIR=/app/data
+      - MAX_TRACKED_IDS=${MAX_TRACKED_IDS:-3000}
+      - MAX_EMAIL_RETRIES=${MAX_EMAIL_RETRIES:-3}
+      - BODY_MODEL_LIMIT=${BODY_MODEL_LIMIT:-6000}
+      - BODY_STORE_LIMIT=${BODY_STORE_LIMIT:-20000}
+      - STORE_SNIPPET_LEN=${STORE_SNIPPET_LEN:-90}
+      - NOTION_UPLOAD_MAX_BYTES=${NOTION_UPLOAD_MAX_BYTES:-5242880}
+      - AI_IMAGE_MAX_BYTES=${AI_IMAGE_MAX_BYTES:-18874368}
+    volumes:
+      - triage-data:/app/data                     # survives restarts & redeploys
+
+volumes:
+  triage-data:
