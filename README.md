@@ -1,10 +1,45 @@
-# Email -> Notion Triage Agent
+# Email → Notion Triage Agent
 
 > **Note:** Example Notion project names in this public release are **fictional** placeholders (AcmeOps, Contoso, Fabrikam, …). Do not commit a real employer portfolio list.
 
-Push-driven script that turns your boss's emails into Notion Kanban cards (Gmail Pub/Sub
-→ webhook, typically within seconds). Optional 15-minute cron poll as fallback. No n8n,
-no agent framework. One Gemini call per email. Self-hosted on Coolify.
+## Overview
+
+Push-driven Gmail → Notion Kanban triage: Pub/Sub webhook (FastAPI) classifies each email with Gemini and upserts a card (thread dedup, retries, Telegram run summary). Optional 15-minute poll fallback. Self-hosted on Coolify.
+
+## Links
+
+- **Repo:** https://github.com/MS-Jahan/ai-email-task-automation-public
+- **Live demo:** self-hosted only
+- **Architecture signal:** Pub/Sub push → FastAPI webhook → Gemini classification → Notion Kanban
+
+## Key Features
+
+- Near-real-time Gmail Pub/Sub ingest (+ optional cron poll)
+- Gemini structured classification (project, priority, type, summary)
+- Notion Kanban upsert by Gmail `threadId`
+- Skill page injection for triage rules / project list
+- Telegram run summaries; poison-email isolation
+
+## Tech Stack
+
+**Python** · FastAPI / Uvicorn · Gmail API · Pub/Sub · Notion API · Gemini · Telegram Bot API · Coolify / Docker
+
+## Dependencies
+
+From `requirements.txt`:
+
+- `fastapi`, `uvicorn[standard]`, `google-api-python-client`, `google-auth-oauthlib`
+- `google-genai`, `requests`, `python-dotenv`
+
+```bash
+pip install -r requirements.txt
+```
+
+## How to run locally
+
+Follow **Setup** below: Notion init script, `.env` from `.env.example`, then webhook server + optional poller. See `docs/operations.md`.
+
+---
 
 ## What it does each run
 
